@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            <h2>Add Task</h2>
+            <form method="POST" action="{{ url_for('add_task') }}">
+                {{ form.hidden_tag() }}
+                <div class="form-group">
+                    {{ form.title.label(class="form-control-label") }}
+                    {{ form.title(class="form-control") }}
+                </div>
+                <div class="form-group">
+                    {{ form.notes.label(class="form-control-label") }}
+                    {{ form.notes(class="form-control", rows=3) }}
+                </div>
+                <div class="form-group">
+                    {{ form.start_date.label(class="form-control-label") }}
+                    {{ form.start_date(class="form-control") }}
+                </div>
+                <div class="form-group">
+                    {{ form.end_date.label(class="form-control-label") }}
+                    {{ form.end_date(class="form-control") }}
+                </div>
+                {{ form.submit(class="btn btn-primary") }}
+            </form>
+        </div>
+        <div class="col-md-8">
+            <form class="form-inline" method="GET" action="{{ url_for('search') }}">
+              <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search" name="query">
+              <button class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
+            </form>
+            <hr>
+            <h2>Active Tasks</h2>
+            <div id="task-list" class="list-group">
+                {% for task in active_tasks %}
+                <div class="list-group-item" data-task-id="{{ task.id }}" data-end-date="{{ task.end_date }}">
+                    <span class="task-priority">#{{ task.priority }}</span>
+                    <h5>{{ task.title }}</h5>
+                    <p>
+                        <button class="btn btn-sm btn-secondary" type="button" data-toggle="collapse" data-target="#notes-{{ task.id }}" aria-expanded="false" aria-controls="notes-{{ task.id }}">
+                            Notes
+                        </button>
+                    </p>
+                    <div class="collapse" id="notes-{{ task.id }}">
+                        <div class="card card-body">
+                            <div class="notes-content">{{ task.notes }}</div>
+                        </div>
+                    </div>
+                    <p>Start: {{ task.start_date }} | End: {{ task.end_date }}</p>
+                    <!-- Edit Notes Modal Trigger -->
+                    <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#editNotesModal-{{ task.id }}">
+                      Edit Notes
+                    </button>
+
+                    <!-- Edit Notes Modal -->
+                    <div class="modal fade" id="editNotesModal-{{ task.id }}" tabindex="-1" role="dialog" aria-labelledby="editNotesModalLabel-{{ task.id }}" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                          <form action="{{ url_for('update_task', task_id=task.id) }}" method="POST">
+                            <div class="modal-header">
+                              <h5 class="modal-title" id="editNotesModalLabel-{{ task.id }}">Edit Notes for {{ task.title }}</h5>
+                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                              </button>
+                            </div>
+                            <div class="modal-body">
+                              <div class="form-group">
+                                <textarea class="form-control" name="notes" rows="5">{{ task.notes }}</textarea>
+                              </div>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                              <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+                    <form action="{{ url_for('update_task_status', task_id=task.id) }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                    </form>
+                    <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+
+                    <hr>
+                    <form action="{{ url_for('update_task', task_id=task.id) }}" method="POST" class="form-inline mt-2">
+                        <div class="form-group">
+                            <input type="number" name="extend_days" class="form-control form-control-sm" placeholder="Days" style="width: 70px;">
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-info ml-2">Extend</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr>
+
+            <h2>Completed Tasks</h2>
+            <form action="{{ url_for('archive_tasks') }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-info mb-2">Archive Old Tasks</button>
+            </form>
+            <div id="completed-task-list" class="list-group">
+                {% for task in completed_tasks %}
+                <div class="list-group-item">
+                    <h5>{{ task.title }}</h5>
+                    <p>Completed: {{ task.completed_date }}</p>
+                    <form action="{{ url_for('reopen_task', task_id=task.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-warning">Reopen</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

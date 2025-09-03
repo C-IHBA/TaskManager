@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Search Results for "{{ query }}"</h2>
+    <a href="{{ url_for('home') }}">Back to Home</a>
+    <hr>
+    <div class="list-group">
+        {% for task in tasks %}
+        <div class="list-group-item">
+            <h5>{{ task.title }}</h5>
+            <p>{{ task.notes }}</p>
+            <p><strong>Status:</strong> {{ task.status }}</p>
+            {% if task.status == 'completed' or task.status == 'archived' %}
+            <form action="{{ url_for('reopen_task', task_id=task.id) }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-warning">Reopen</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if not loop.last %}
+        <hr>
+        {% endif %}
+        {% else %}
+        <p>No results found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

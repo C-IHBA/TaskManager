@@ -1,0 +1,48 @@
+body {
+    padding-top: 20px;
+    background-color: #f7f7f7;
+}
+
+.container {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.list-group-item {
+    position: relative; /* Needed for absolute positioning of child elements */
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    transition: background-color 0.3s;
+}
+
+.task-priority {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #999;
+}
+
+.list-group-item h5 {
+    margin-bottom: 10px;
+}
+
+.form-inline {
+    margin-bottom: 20px;
+}
+
+.notes-content {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Task colors */
+.task-overdue { background-color: #f2dede !important; } /* light red */
+.task-due-today { background-color: #f2dede !important; } /* light red */
+.task-due-orange { background-color: #fce1c0 !important; } /* light orange */
+.task-due-yellow { background-color: #fcf8e3 !important; } /* light yellow */
+.task-due-green { background-color: #dff0d8 !important; } /* light green */
